@@ -84,30 +84,147 @@ models:
                 field: month_start_date
       - name: att_type1
         description: Unplanned attendances at Type 1 (consultant-led 24-hour) departments; booked appointments excluded.
+        data_tests: &non_negative
+          - accepted_range:
+              arguments:
+                min_value: 0
       - name: att_type2
         description: Unplanned attendances at Type 2 (single-specialty) departments; booked appointments excluded.
+        data_tests: *non_negative
       - name: att_other
         description: Unplanned attendances at Type 3 departments / Urgent Treatment Centres; booked appointments excluded.
+        data_tests: *non_negative
       - name: att_booked_type1
         description: Attended booked appointments at Type 1 departments.
+        data_tests: *non_negative
+      - name: att_booked_type2
+        description: Attended booked appointments at Type 2 departments.
+        data_tests: *non_negative
+      - name: att_booked_other
+        description: Attended booked appointments at Type 3 departments / UTCs.
+        data_tests: *non_negative
       - name: over4h_type1
-        description: Type 1 patients whose total time in A&E (arrival to admission, transfer or discharge) exceeded 4 hours.
+        description: Type 1 unplanned attendances whose total time in A&E exceeded 4 hours.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: att_type1
+      - name: over4h_type2
+        description: Type 2 unplanned attendances whose total time in A&E exceeded 4 hours.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: att_type2
+      - name: over4h_other
+        description: Type 3 / UTC unplanned attendances whose total time in A&E exceeded 4 hours.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: att_other
+      - name: over4h_booked_type1
+        description: Type 1 booked appointments whose total time exceeded 4 hours.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: att_booked_type1
+      - name: over4h_booked_type2
+        description: Type 2 booked appointments whose total time exceeded 4 hours.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: att_booked_type2
+      - name: over4h_booked_other
+        description: Type 3 / UTC booked appointments whose total time exceeded 4 hours.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: att_booked_other
       - name: dta_wait_4_12h
         description: Patients waiting over 4 and up to 12 hours from decision to admit to admission.
+        data_tests: *non_negative
       - name: dta_wait_12h_plus
         description: Patients waiting over 12 hours from decision to admit to admission.
-      - name: emerg_adm_via_ae
-        description: Emergency admissions via the provider's own A&E (all types).
+        data_tests: *non_negative
+      - name: emerg_adm_ae_type1
+        description: Emergency admissions via the provider's Type 1 A&E.
+        data_tests: *non_negative
+      - name: emerg_adm_ae_type2
+        description: Emergency admissions via the provider's Type 2 A&E.
+        data_tests: *non_negative
+      - name: emerg_adm_ae_other
+        description: Emergency admissions via the provider's Type 3 A&E / UTC.
+        data_tests: *non_negative
       - name: emerg_adm_other
         description: Emergency admissions not via the provider's own A&E (e.g. direct GP admissions).
+        data_tests: *non_negative
       - name: attendances_unplanned
         description: att_type1 + att_type2 + att_other.
+        data_tests: *non_negative
       - name: attendances_booked
         description: Sum of the three booked-appointment columns.
+        data_tests: *non_negative
       - name: attendances_all
         description: attendances_unplanned + attendances_booked.
+        data_tests: *non_negative
+      - name: over4h_unplanned
+        description: Sum of the three unplanned over-4-hours columns.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: attendances_unplanned
+      - name: over4h_booked
+        description: Sum of the three booked over-4-hours columns.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: attendances_booked
       - name: over4h_all
         description: Sum of all six over-4-hours columns (unplanned and booked).
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: attendances_all
+      - name: emerg_adm_via_ae
+        description: Emergency admissions via the provider's own A&E (all types).
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+          - not_greater_than_column:
+              arguments:
+                other_column: attendances_all
+              config:
+                severity: warn
+      - name: emerg_adm_all
+        description: emerg_adm_via_ae + emerg_adm_other.
+        data_tests: *non_negative
 
 unit_tests:
   - name: fact_ae_monthly_totals_add_up_and_keep_nulls
