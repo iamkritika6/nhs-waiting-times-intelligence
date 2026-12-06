@@ -34,4 +34,10 @@ SELECT
     round(100.0 * (att_y2 - over4h_y2) / att_y2 - 100.0 * (att_y1 - over4h_y1) / att_y1, 1)
         AS change_pp
 FROM summed
-ORDER BY (region = 'ENGLAND'), change_pp DESC;
+-- Regions that round to the same change_pp are ordered by the unrounded change,
+-- then by name, so the order is fixed (the Streamlit app sorts the same way).
+ORDER BY
+    (region = 'ENGLAND'),
+    change_pp DESC,
+    100.0 * (att_y2 - over4h_y2) / att_y2 - 100.0 * (att_y1 - over4h_y1) / att_y1 DESC,
+    region;

@@ -1,8 +1,8 @@
 region,attendances_year1,attendances_year2,attendance_growth_pct,pct_within_4h_year1,pct_within_4h_year2,change_pp
 East of England,2811475,2890018,2.8,73.6,74.6,1.0
 North West,3892418,4003246,2.8,71.9,72.8,0.8
-London,4891769,5027590,2.8,76.7,77.5,0.8
 Midlands,5164239,5266564,2.0,72.5,73.3,0.8
+London,4891769,5027590,2.8,76.7,77.5,0.8
 North East and Yorkshire,4341306,4484347,3.3,75.2,75.8,0.7
 South East,4266254,4351168,2.0,76.7,76.6,-0.1
 South West,2422558,2540900,4.9,72.7,71.8,-0.9

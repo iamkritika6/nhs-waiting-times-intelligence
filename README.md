@@ -199,14 +199,16 @@ Query: [`analysis/q5_year_on_year_by_region.sql`](analysis/q5_year_on_year_by_re
 |---|---:|---:|---:|---:|
 | East of England | 2.8 | 73.6 | 74.6 | 1.0 |
 | North West | 2.8 | 71.9 | 72.8 | 0.8 |
-| London | 2.8 | 76.7 | 77.5 | 0.8 |
 | Midlands | 2.0 | 72.5 | 73.3 | 0.8 |
+| London | 2.8 | 76.7 | 77.5 | 0.8 |
 | North East and Yorkshire | 3.3 | 75.2 | 75.8 | 0.7 |
 | South East | 2.0 | 76.7 | 76.6 | -0.1 |
 | South West | 4.9 | 72.7 | 71.8 | -0.9 |
 | **England** | **2.8** | **74.4** | **74.9** | **0.5** |
 
 Changes are calculated from unrounded percentages, so they may differ by 0.1 from the rounded values shown.
+Regions with the same rounded change are ordered by the unrounded change (North West 0.83, Midlands 0.78,
+London 0.77).
 (Check: [`analysis/quality/q5_rounding_check.sql`](analysis/quality/q5_rounding_check.sql).)
 
 ## Dashboard (Power BI)
