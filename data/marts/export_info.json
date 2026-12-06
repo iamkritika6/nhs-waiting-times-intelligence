@@ -1,0 +1,14 @@
+{
+  "exported_at_utc": "2026-12-06T22:11:17Z",
+  "first_month": "2024-11",
+  "latest_month": "2026-10",
+  "row_counts": {
+    "fact_ae_monthly": 4714,
+    "dim_provider": 209,
+    "dim_region": 7,
+    "dim_date": 24,
+    "nhs_targets": 4
+  },
+  "source": "NHS England, A&E Attendances and Emergency Admissions",
+  "licence": "Contains public sector information licensed under the Open Government Licence v3.0."
+}

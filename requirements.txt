@@ -12,6 +12,13 @@ psycopg2-binary==2.9.13
 dbt-core==1.12.8
 dbt-postgres==1.11.0
 
+# Streamlit app (Phase 3). Streamlit already depends on pandas, pyarrow and
+# altair; they are pinned here so local runs, CI and the app use the same versions.
+streamlit==1.68.0
+pandas==3.1.2
+pyarrow==26.0.1
+altair==6.3.0
+
 # Testing and linting
 pytest==9.2.0
 ruff==0.17.6
