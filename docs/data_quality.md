@@ -5,8 +5,14 @@ A&E files (November 2024 to October 2026) listed in `sources/manifest.csv`.
 
 ## dbt build
 
-`python scripts/run_dbt.py build` → **PASS=82, WARN=2, ERROR=0** (84 nodes: 2 views,
-4 tables, 76 data tests, 2 unit tests).
+`python scripts/run_dbt.py build` → **PASS=97, WARN=2, ERROR=0**.
+
+"PASS" counts every node dbt ran, not only tests: **99 nodes = 6 models (2 views, 4 tables),
+1 seed, 89 data tests and 3 unit tests**. The 2 warnings are data tests (explained below), so
+87 data tests pass and 2 warn. Counts from `dbt ls`.
+
+The table below describes the tests from Step 4. Phase 2 added the `nhs_targets` seed with its
+tests, tests on the rolling-year columns in `dim_date`, and one unit test.
 
 | Test group | What it checks | Result |
 |---|---|---|

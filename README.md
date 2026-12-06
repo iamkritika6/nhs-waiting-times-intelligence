@@ -228,7 +228,9 @@ chart shows the 95% standard and the 78% interim target for March 2026, both rea
 
 ## Data quality
 
-`python scripts/run_dbt.py build` → **PASS=97, WARN=2, ERROR=0**. `pytest` → **41 passed**.
+`python scripts/run_dbt.py build` → **PASS=97, WARN=2, ERROR=0**, where PASS counts all 99
+dbt nodes: 6 models, 1 seed, **89 data tests** and **3 unit tests** (the 2 warnings are data
+tests). `pytest` → **41 passed**.
 Details: [docs/data_quality.md](docs/data_quality.md).
 
 | Check | Result |
