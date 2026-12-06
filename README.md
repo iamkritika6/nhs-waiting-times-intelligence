@@ -6,7 +6,8 @@ An end-to-end data pipeline that turns NHS England's monthly A&E statistics into
 tested star schema in PostgreSQL, using Python for ingestion and dbt for
 transformation, then answers real questions about four-hour performance with SQL.
 
-**Phase 1 of 5**: data pipeline and dbt (this repository, complete).
+**Phase 1 of 5**: data pipeline and dbt (complete).  
+**Phase 2 of 5**: Power BI dashboard (complete, see [Dashboard](#dashboard-power-bi)).
 
 > This project analyses published NHS performance statistics only. It does not give
 > medical advice and should not be used to make decisions about anyone's care.
@@ -208,9 +209,26 @@ Query: [`analysis/q5_year_on_year_by_region.sql`](analysis/q5_year_on_year_by_re
 Changes are calculated from unrounded percentages, so they may differ by 0.1 from the rounded values shown.
 (Check: [`analysis/quality/q5_rounding_check.sql`](analysis/quality/q5_rounding_check.sql).)
 
+## Dashboard (Power BI)
+
+A three-page Power BI report on the marts: England overview, regional comparison and a
+provider explorer. Details, measures and the full check against the SQL results:
+[`powerbi/README.md`](powerbi/README.md).
+
+![England overview](powerbi/screenshots/1_england_overview.png)
+
+![Regional comparison](powerbi/screenshots/2_regional_comparison.png)
+
+![Provider explorer](powerbi/screenshots/3_provider_explorer.png)
+
+Every figure checked in the dashboard matches the saved SQL results in `analysis/results/`
+(for example October 2026: 2,500,999 attendances and 74.0% within 4 hours). The England
+chart shows the 95% standard and the 78% interim target for March 2026, both read from the
+`nhs_targets` table, which quotes NHS England planning documents (`docs/definitions.md`).
+
 ## Data quality
 
-`python scripts/run_dbt.py build` → **PASS=82, WARN=2, ERROR=0**. `pytest` → **41 passed**.
+`python scripts/run_dbt.py build` → **PASS=97, WARN=2, ERROR=0**. `pytest` → **41 passed**.
 Details: [docs/data_quality.md](docs/data_quality.md).
 
 | Check | Result |
@@ -218,6 +236,8 @@ Details: [docs/data_quality.md](docs/data_quality.md).
 | Keys unique and not null; one row per provider per month; all foreign keys valid | pass |
 | All 26 count columns ≥ 0; over-4-hours ≤ attendances (9 pairs) | pass |
 | % within 4 hours between 0 and 100 at provider, region and England level | pass |
+| Rolling-year columns in `dim_date` follow the latest month (unit test with data ending February 2027, plus a data test on the real data) | pass |
+| `nhs_targets` seed: unique codes, values between 0 and 100, a source link on every row | pass |
 | **National totals: sum of providers = NHS England's TOTAL row, 18 columns × 24 months** | **pass, 0 differences** |
 | **Row counts: file = raw; fact = file − 1 (TOTAL row), every month** | **pass** |
 | Admissions via A&E ≤ attendances (warning) | 64 rows, all from 4 providers that report zero attendances |
@@ -254,7 +274,8 @@ revised figures in NHS England's commentary.
   trust-level figures in files revised on 15 May 2025, including November 2024; the
   file used is the one currently listed.
 - **Definitions.** The definitions document is version 5.0 (August 2020); later
-  guidance would take precedence. Interim targets are not covered.
+  guidance would take precedence. Interim targets are taken from NHS England planning
+  documents (`docs/definitions.md`); only the 78% target for March 2026 falls inside the data.
 - **CI scope.** The GitHub Actions workflow runs ruff and pytest (including database
   tests against a PostgreSQL service). It does not run dbt, which would need the NHS
   files downloaded on every push.
@@ -270,6 +291,7 @@ scripts/          run_dbt.py, run_analysis.py
 tests/            pytest suite
 docs/             definitions and data quality write-ups
 sources/          manifest of source files (URLs)
+powerbi/          Power BI report (.pbix), measures, guides, screenshots
 ```
 
 ## Roadmap
@@ -277,7 +299,7 @@ sources/          manifest of source files (URLs)
 | Phase | Adds |
 |---|---|
 | 1 | Data pipeline and dbt star schema with tests (complete) |
-| 2 | Power BI dashboard |
+| 2 | Power BI dashboard (complete) |
 | 3 | Streamlit app on the marts (live demo on Streamlit Community Cloud) |
 | 4 | FastAPI service (optional) |
 | 5 | "Ask the data" LLM and AWS deployment (optional) |
