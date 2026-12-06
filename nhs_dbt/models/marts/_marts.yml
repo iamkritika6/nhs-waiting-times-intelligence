@@ -1,0 +1,135 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per month covered by the data, with NHS financial year (April to March).
+    columns:
+      - name: month_start_date
+        description: First day of the month. Primary key.
+        data_tests: [unique, not_null]
+      - name: financial_year
+        data_tests: [not_null]
+      - name: financial_quarter
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+                quote: false
+
+  - name: dim_region
+    description: One row per NHS England region (7 in the data).
+    columns:
+      - name: region_key
+        description: MD5 of region_name. Primary key.
+        data_tests: [unique, not_null]
+      - name: region_name
+        data_tests: [unique, not_null]
+
+  - name: dim_provider
+    description: >
+      One row per provider code with its latest published name. Codes are not
+      merged; name_changed and first/last month show renames and providers that
+      start or stop reporting.
+    columns:
+      - name: provider_code
+        description: NHS organisation code. Primary key.
+        data_tests: [unique, not_null]
+      - name: provider_name
+        description: Most recent name published for this code.
+        data_tests: [not_null]
+      - name: region_key
+        description: Region at the provider's most recent month.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_key
+      - name: name_changed
+        description: True if more than one name was published for this code in the window.
+        data_tests: [not_null]
+      - name: reported_type1_attendances
+        description: True if the provider reported at least one Type 1 attendance in the window.
+        data_tests: [not_null]
+
+  - name: fact_ae_monthly
+    description: >
+      A&E activity, one row per provider per month. Counts only; the national
+      TOTAL row is never included.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [provider_code, month_start_date]
+    columns:
+      - name: provider_code
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_provider')
+                field: provider_code
+      - name: region_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_key
+      - name: month_start_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: month_start_date
+      - name: att_type1
+        description: Unplanned attendances at Type 1 (consultant-led 24-hour) departments; booked appointments excluded.
+      - name: att_type2
+        description: Unplanned attendances at Type 2 (single-specialty) departments; booked appointments excluded.
+      - name: att_other
+        description: Unplanned attendances at Type 3 departments / Urgent Treatment Centres; booked appointments excluded.
+      - name: att_booked_type1
+        description: Attended booked appointments at Type 1 departments.
+      - name: over4h_type1
+        description: Type 1 patients whose total time in A&E (arrival to admission, transfer or discharge) exceeded 4 hours.
+      - name: dta_wait_4_12h
+        description: Patients waiting over 4 and up to 12 hours from decision to admit to admission.
+      - name: dta_wait_12h_plus
+        description: Patients waiting over 12 hours from decision to admit to admission.
+      - name: emerg_adm_via_ae
+        description: Emergency admissions via the provider's own A&E (all types).
+      - name: emerg_adm_other
+        description: Emergency admissions not via the provider's own A&E (e.g. direct GP admissions).
+      - name: attendances_unplanned
+        description: att_type1 + att_type2 + att_other.
+      - name: attendances_booked
+        description: Sum of the three booked-appointment columns.
+      - name: attendances_all
+        description: attendances_unplanned + attendances_booked.
+      - name: over4h_all
+        description: Sum of all six over-4-hours columns (unplanned and booked).
+
+unit_tests:
+  - name: fact_ae_monthly_totals_add_up_and_keep_nulls
+    description: >
+      Derived totals are plain sums, and a NULL (unknown) part makes the total
+      NULL rather than silently smaller.
+    model: fact_ae_monthly
+    given:
+      - input: ref('stg_ae_monthly')
+        rows:
+          - {provider_code: "AAA", region_name: "NHS ENGLAND LONDON", month_start_date: "2026-10-01",
+             att_type1: 100, att_type2: 10, att_other: 50, att_booked_type1: 1, att_booked_type2: 0,
+             att_booked_other: 4, over4h_type1: 30, over4h_type2: 1, over4h_other: 2,
+             over4h_booked_type1: 0, over4h_booked_type2: 0, over4h_booked_other: 1,
+             emerg_adm_ae_type1: 20, emerg_adm_ae_type2: 0, emerg_adm_ae_other: 1, emerg_adm_other: 5}
+          - {provider_code: "BBB", region_name: "NHS ENGLAND LONDON", month_start_date: "2026-10-01",
+             att_type1: 100, att_type2: null, att_other: 50, att_booked_type1: 0, att_booked_type2: 0,
+             att_booked_other: 0}
+    expect:
+      rows:
+        - {provider_code: "AAA", attendances_unplanned: 160, attendances_booked: 5, attendances_all: 165,
+           over4h_unplanned: 33, over4h_booked: 1, over4h_all: 34, emerg_adm_via_ae: 21, emerg_adm_all: 26}
+        - {provider_code: "BBB", attendances_unplanned: null, attendances_booked: 0, attendances_all: null,
+           over4h_unplanned: null, over4h_booked: null, over4h_all: null, emerg_adm_via_ae: null,
+           emerg_adm_all: null}

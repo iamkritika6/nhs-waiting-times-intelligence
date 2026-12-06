@@ -1,0 +1,20 @@
+name: nhs_waiting_times
+version: "1.0.0"
+profile: nhs_waiting_times
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target"]
+
+models:
+  nhs_waiting_times:
+    staging:
+      +schema: staging
+      +materialized: view   # cheap, always reflects raw
+    marts:
+      +schema: marts
+      +materialized: table  # what analysts and dashboards query
+
+flags:
+  send_anonymous_usage_stats: false  # no usage data sent to dbt Labs

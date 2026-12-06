@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: stg_ae_monthly
+    description: >
+      A&E monthly provider data, one row per provider per month. Text trimmed,
+      provider codes upper-cased, counts converted to integers with missing-value
+      markers as NULL. The national TOTAL row is excluded.
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [provider_code, month_start_date]
+    columns:
+      - name: month_start_date
+        description: First day of the reporting month.
+        data_tests: [not_null]
+      - name: provider_code
+        description: NHS organisation code of the reporting provider (trimmed, upper case).
+        data_tests: [not_null]
+      - name: provider_name
+        description: Provider name as published that month (trimmed).
+        data_tests: [not_null]
+      - name: region_name
+        description: NHS England region ("Parent Org" in the file), trimmed.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values:
+                  - NHS ENGLAND EAST OF ENGLAND
+                  - NHS ENGLAND LONDON
+                  - NHS ENGLAND MIDLANDS
+                  - NHS ENGLAND NORTH EAST AND YORKSHIRE
+                  - NHS ENGLAND NORTH WEST
+                  - NHS ENGLAND SOUTH EAST
+                  - NHS ENGLAND SOUTH WEST
+      - name: att_type1
+        description: >
+          "A&E attendances Type 1": unplanned attendances at Type 1 departments, booked
+          appointments excluded. All count definitions: docs/definitions.md.
+        data_tests:
+          - not_null:
+              config: {severity: warn}  # NULL is allowed (unknown), but we want to know
+      - name: over4h_type1
+        description: "Source column: Attendances over 4hrs Type 1"
+        data_tests:
+          - not_null:
+              config: {severity: warn}
+
+  - name: stg_ae_monthly_totals
+    description: >
+      The national TOTAL row of each monthly file. Reconciliation only: must
+      never be joined into fact tables.
+    columns:
+      - name: month_start_date
+        data_tests: [not_null, unique]
+
+unit_tests:
+  - name: stg_ae_monthly_cleans_and_excludes_total
+    description: >
+      Trims text, upper-cases codes, turns markers into NULL (not 0), removes
+      thousands separators and drops the TOTAL row.
+    model: stg_ae_monthly
+    given:
+      - input: source('raw', 'ae_monthly')
+        rows:
+          - {source_period: "2026-10", org_code: " ra2 ", org_name: " ROYAL SURREY NHS FOUNDATION TRUST ",
+             parent_org: "NHS ENGLAND SOUTH EAST ", att_type1: "1,234", att_type2: "-", att_other: "*",
+             att_booked_type1: "", att_booked_type2: " 7 ", over4h_type1: "0",
+             source_file: "f.csv", file_sha256: "abc", source_line: 2}
+          - {source_period: "2026-10", org_code: "TOTAL", org_name: "TOTAL", parent_org: "TOTAL",
+             att_type1: "999", source_file: "f.csv", file_sha256: "abc", source_line: 3}
+    expect:
+      rows:
+        - {month_start_date: "2026-10-01", provider_code: "RA2",
+           provider_name: "ROYAL SURREY NHS FOUNDATION TRUST", region_name: "NHS ENGLAND SOUTH EAST",
+           att_type1: 1234, att_type2: null, att_other: null, att_booked_type1: null,
+           att_booked_type2: 7, over4h_type1: 0}

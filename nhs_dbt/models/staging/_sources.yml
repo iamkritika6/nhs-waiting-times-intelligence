@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Exact text copies of NHS England's published files, loaded by
+      ingestion/run.py. Licensed under the Open Government Licence v3.0.
+    schema: raw
+    tables:
+      - name: ae_monthly
+        description: >
+          One row per line of each monthly A&E provider CSV, all source columns as
+          text, including the TOTAL row at the end of every file.
+        columns:
+          - name: source_period
+            description: Month the file covers (YYYY-MM), from sources/manifest.csv.
+            data_tests:
+              - not_null
+          - name: org_code
+            data_tests:
+              - not_null
+
+      - name: file_log
+        description: One row per loaded file (dataset, month) with URL and SHA-256.
+        columns:
+          - name: file_sha256
+            data_tests:
+              - not_null
+              - unique

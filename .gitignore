@@ -11,13 +11,16 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
-# dbt build output and local connection profile
+# dbt build output (profiles.yml is committed: it only reads env vars, no secrets)
 nhs_dbt/target/
 nhs_dbt/logs/
 nhs_dbt/dbt_packages/
-nhs_dbt/profiles.yml
+nhs_dbt/.user.yml
 logs/
 
 # Editor / OS
 .vscode/
 Thumbs.db
+
+# Reference documents downloaded for reading (link to the source instead)
+docs/reference/
