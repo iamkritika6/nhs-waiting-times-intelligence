@@ -1,0 +1,9 @@
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".venv", "nhs_dbt/target", "nhs_dbt/dbt_packages"]
+
+[tool.ruff.lint]
+# E/W: style errors, F: real bugs (unused imports, undefined names),
+# I: import order, B: likely bugs, UP: modern Python syntax.
+select = ["E", "W", "F", "I", "B", "UP"]
