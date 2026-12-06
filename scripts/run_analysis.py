@@ -66,12 +66,14 @@ def main() -> int:
         for path in sorted(ANALYSIS_DIR.glob("q*.sql")):
             columns, rows = run_query(conn, path.read_text(encoding="utf-8"))
             with open(RESULTS_DIR / f"{path.stem}.csv", "w", newline="", encoding="utf-8") as f:
-                writer = csv.writer(f)
+                writer = csv.writer(f, lineterminator="\n")  # LF on every OS
                 writer.writerow(columns)
                 writer.writerows(rows)
             table = to_markdown(columns, rows)
             (RESULTS_DIR / f"{path.stem}.md").write_text(
-                f"Query: `analysis/{path.name}`  \nRun: {run_at}\n\n{table}\n", encoding="utf-8"
+                f"Query: `analysis/{path.name}`  \nRun: {run_at}\n\n{table}\n",
+                encoding="utf-8",
+                newline="\n",
             )
             print(f"\n### {path.stem} ({len(rows)} rows)\n\n{table}")
     finally:

@@ -1,5 +1,5 @@
 Query: `analysis/q3_regional_differences_last_12_months.sql`  
-Run: 2026-12-06 14:04 UTC
+Run: 2026-12-06 14:08 UTC
 
 | region | attendances | pct_within_4h_all_types | pct_within_4h_type1 | waits_12h_plus_from_dta | waits_12h_plus_per_1000_admissions_via_ae |
 |---|---:|---:|---:|---:|---:|

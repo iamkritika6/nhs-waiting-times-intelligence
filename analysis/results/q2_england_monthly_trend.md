@@ -1,5 +1,5 @@
 Query: `analysis/q2_england_monthly_trend.sql`  
-Run: 2026-12-06 14:04 UTC
+Run: 2026-12-06 14:08 UTC
 
 | month | attendances | pct_within_4h_all_types | pct_within_4h_type1 | waits_12h_plus_from_decision_to_admit | emergency_admissions |
 |---|---:|---:|---:|---:|---:|
