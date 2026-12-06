@@ -1,5 +1,5 @@
 Query: `analysis/q4_providers_12h_waits_last_12_months.sql`  
-Run: 2026-12-06 14:08 UTC
+Run: 2026-12-06 14:16 UTC
 
 | provider_code | provider_name | region | admissions_via_ae | waits_12h_plus | waits_12h_plus_per_100_admissions |
 |---|---|---|---:|---:|---:|

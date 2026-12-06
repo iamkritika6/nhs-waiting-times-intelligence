@@ -100,7 +100,8 @@ Prerequisites: Docker Desktop, Python 3.12, Git.
 ```bash
 git clone https://github.com/iamkritika6/nhs-waiting-times-intelligence.git
 cd nhs-waiting-times-intelligence
-python -m venv .venv              # use Python 3.12
+py -3.12 -m venv .venv            # Windows
+python3.12 -m venv .venv          # macOS/Linux
 .venv\Scripts\activate            # Windows; on macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env              # then set your own POSTGRES_PASSWORD
@@ -161,16 +162,16 @@ Query: [`analysis/q2_england_monthly_trend.sql`](analysis/q2_england_monthly_tre
 
 Query: [`analysis/q3_regional_differences_last_12_months.sql`](analysis/q3_regional_differences_last_12_months.sql)
 
-| Region | Attendances | % within 4h, all types | % within 4h, Type 1 | 12h+ DTA waits per 1,000 admissions via A&E |
+| Region | Attendances | % within 4h, all types | % within 4h, Type 1 | 12h+ DTA waits per 100 admissions via A&E |
 |---|---:|---:|---:|---:|
-| South West | 2,540,900 | 71.8 | 56.6 | 105.4 |
-| North West | 4,003,246 | 72.8 | 58.5 | 176.8 |
-| Midlands | 5,266,564 | 73.3 | 59.1 | 174.3 |
-| East of England | 2,890,018 | 74.6 | 62.2 | 103.0 |
-| North East and Yorkshire | 4,484,347 | 75.8 | 62.1 | 57.0 |
-| South East | 4,351,168 | 76.6 | 63.5 | 113.1 |
-| London | 5,027,590 | 77.5 | 63.3 | 172.4 |
-| **England** | **28,563,833** | **74.9** | **61.0** | **130.1** |
+| South West | 2,540,900 | 71.8 | 56.6 | 10.5 |
+| North West | 4,003,246 | 72.8 | 58.5 | 17.7 |
+| Midlands | 5,266,564 | 73.3 | 59.1 | 17.4 |
+| East of England | 2,890,018 | 74.6 | 62.2 | 10.3 |
+| North East and Yorkshire | 4,484,347 | 75.8 | 62.1 | 5.7 |
+| South East | 4,351,168 | 76.6 | 63.5 | 11.3 |
+| London | 5,027,590 | 77.5 | 63.3 | 17.2 |
+| **England** | **28,563,833** | **74.9** | **61.0** | **13.0** |
 
 London had the highest four-hour performance but one of the highest rates of
 12-hour waits from decision to admit: the two measures tell different stories.
@@ -203,6 +204,9 @@ Query: [`analysis/q5_year_on_year_by_region.sql`](analysis/q5_year_on_year_by_re
 | South East | 2.0 | 76.7 | 76.6 | -0.1 |
 | South West | 4.9 | 72.7 | 71.8 | -0.9 |
 | **England** | **2.8** | **74.4** | **74.9** | **0.5** |
+
+Changes are calculated from unrounded percentages, so they may differ by 0.1 from the rounded values shown.
+(Check: [`analysis/quality/q5_rounding_check.sql`](analysis/quality/q5_rounding_check.sql).)
 
 ## Data quality
 
@@ -272,11 +276,11 @@ sources/          manifest of source files (URLs)
 
 | Phase | Adds |
 |---|---|
-| 1 | Data pipeline and dbt star schema with tests (this repository) |
-| 2 | Power BI dashboard on the marts |
-| 3 | FastAPI service exposing the marts |
-| 4 | "Ask the data" assistant: an LLM that answers questions with SQL over the marts |
-| 5 | Deployment on AWS |
+| 1 | Data pipeline and dbt star schema with tests (complete) |
+| 2 | Power BI dashboard |
+| 3 | Streamlit app on the marts (live demo on Streamlit Community Cloud) |
+| 4 | FastAPI service (optional) |
+| 5 | "Ask the data" LLM and AWS deployment (optional) |
 
 ## Tech stack
 

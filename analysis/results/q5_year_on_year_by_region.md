@@ -1,5 +1,5 @@
 Query: `analysis/q5_year_on_year_by_region.sql`  
-Run: 2026-12-06 14:08 UTC
+Run: 2026-12-06 14:16 UTC
 
 | region | attendances_year1 | attendances_year2 | attendance_growth_pct | pct_within_4h_year1 | pct_within_4h_year2 | change_pp |
 |---|---:|---:|---:|---:|---:|---:|

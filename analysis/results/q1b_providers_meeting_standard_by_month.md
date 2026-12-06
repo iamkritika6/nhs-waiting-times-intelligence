@@ -1,5 +1,5 @@
 Query: `analysis/q1b_providers_meeting_standard_by_month.sql`  
-Run: 2026-12-06 14:08 UTC
+Run: 2026-12-06 14:16 UTC
 
 | month | providers_with_type1 | providers_meeting_95 |
 |---|---:|---:|

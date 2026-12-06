@@ -1,5 +1,5 @@
 Query: `analysis/q1_type1_providers_missing_4h_standard.sql`  
-Run: 2026-12-06 14:08 UTC
+Run: 2026-12-06 14:16 UTC
 
 | provider_code | provider_name | region | months_with_type1 | months_meeting_95 | months_missed | pct_within_4h_24_months |
 |---|---|---|---:|---:|---:|---:|
