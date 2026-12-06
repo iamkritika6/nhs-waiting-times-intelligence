@@ -15,6 +15,26 @@ models:
               arguments:
                 values: [1, 2, 3, 4]
                 quote: false
+      - name: months_before_latest
+        description: 0 for the latest month in the data, 1 for the month before, and so on.
+        data_tests:
+          - not_null
+          - unique
+          - accepted_range:
+              arguments:
+                min_value: 0
+      - name: rolling_year_number
+        description: 0 = latest 12 months, 1 = the 12 months before, and so on.
+        data_tests: [not_null]
+      - name: rolling_year
+        description: Label built from the dates, e.g. "Nov 2025 – Oct 2026". Moves forward when new months load.
+        data_tests: [not_null]
+      - name: rolling_year_complete
+        description: False if this rolling year has fewer than 12 months of data.
+        data_tests: [not_null]
+      - name: is_latest_12_months
+        description: True for the latest 12 months in the data.
+        data_tests: [not_null]
 
   - name: dim_region
     description: One row per NHS England region (7 in the data).
@@ -250,3 +270,31 @@ unit_tests:
         - {provider_code: "BBB", attendances_unplanned: null, attendances_booked: 0, attendances_all: null,
            over4h_unplanned: null, over4h_booked: null, over4h_all: null, emerg_adm_via_ae: null,
            emerg_adm_all: null}
+
+  - name: dim_date_rolling_years_follow_latest_month
+    description: >
+      With made-up data ending in February 2027, the rolling-year columns must move
+      with it: the latest 12 months are Mar 2026 - Feb 2027 and the two older months
+      fall into an incomplete earlier rolling year. Proves nothing is hard-coded.
+    model: dim_date
+    given:
+      - input: ref('stg_ae_monthly')
+        rows:
+          - {month_start_date: "2026-01-01"}
+          - {month_start_date: "2027-02-01"}
+    expect:
+      rows:
+        - {month_start_date: "2026-01-01", months_before_latest: 13, rolling_year_number: 1, rolling_year: "Mar 2025 – Feb 2026", rolling_year_complete: false, is_latest_12_months: false}
+        - {month_start_date: "2026-02-01", months_before_latest: 12, rolling_year_number: 1, rolling_year: "Mar 2025 – Feb 2026", rolling_year_complete: false, is_latest_12_months: false}
+        - {month_start_date: "2026-03-01", months_before_latest: 11, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2026-04-01", months_before_latest: 10, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2026-05-01", months_before_latest: 9, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2026-06-01", months_before_latest: 8, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2026-07-01", months_before_latest: 7, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2026-08-01", months_before_latest: 6, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2026-09-01", months_before_latest: 5, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2026-10-01", months_before_latest: 4, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2026-11-01", months_before_latest: 3, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2026-12-01", months_before_latest: 2, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2027-01-01", months_before_latest: 1, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}
+        - {month_start_date: "2027-02-01", months_before_latest: 0, rolling_year_number: 0, rolling_year: "Mar 2026 – Feb 2027", rolling_year_complete: true, is_latest_12_months: true}

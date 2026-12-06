@@ -1,0 +1,5 @@
+target_code,target_label,pct_within_4h,applies_to_month,applies_to_period,scope,source_url
+standard_95,4-hour operational standard,95,,ongoing,England,https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/11/Statistical-commentary-October-2026-DW43tf.pdf
+interim_2025_26,Interim target March 2026,78,2026-03-01,March 2026,not stated,https://www.england.nhs.uk/long-read/2025-26-priorities-and-operational-planning-guidance/
+interim_2026_27,Interim target March 2027 (every trust),82,2027-03-01,by March 2027,every trust,https://www.england.nhs.uk/long-read/medium-term-planning-framework-delivering-change-together-2026-27-to-2028-29/
+national_2028_29,National target 2028/29 (yearly average),85,,2028/29 average,England,https://www.england.nhs.uk/long-read/medium-term-planning-framework-delivering-change-together-2026-27-to-2028-29/

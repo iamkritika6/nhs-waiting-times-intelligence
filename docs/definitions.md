@@ -34,7 +34,7 @@ Commentary*, published 12 November 2026
 | Headline % within 4 hours, all types | Attendances within 4 hours ÷ total attendances, all types including booked appointments. | 2 |
 | Type 1 % within 4 hours | Uses Type 1 attendances including booked Type 1 appointments. | 2 |
 | Trust-level standard | Counts trusts with Type 1 departments meeting 95% on all types (0 of 120 in October 2026). | 2 |
-| Interim targets | Not stated in this commentary. | n/a |
+| Interim targets | Not stated in this commentary; see "Interim four-hour targets" below. | n/a |
 
 **How this project calculates them** (all from summed counts, never averaged):
 
@@ -48,6 +48,23 @@ appointments, within-4-hour counts and percentages for all types, Type 1 and Typ
 and emergency admissions). All 11 match the commentary exactly. Our April–August 2026 totals
 and percentages also match the commentary's *revised* figures, confirming the pipeline holds
 the revised files.
+
+## Interim four-hour targets (verified)
+
+The 95% operational standard is the constitutional standard. NHS England's planning
+documents also set interim targets on the way back to it. Quoted from the pages below.
+
+| Target | Exact wording | Period | Scope | Source |
+|---|---|---|---|---|
+| 78% | "a minimum of 78% of patients admitted, discharged and transferred from ED within 4 hours in March 2026" | the single month of March 2026 | not stated on the page | [2025/26 priorities and operational planning guidance](https://www.england.nhs.uk/long-read/2025-26-priorities-and-operational-planning-guidance/), table "National priorities and success measures for 2025/26" (published 30 January 2025) |
+| 82% | "Every trust to maintain or improve to 82% by March 2027" | by March 2027 | every trust | [Medium Term Planning Framework 2026/27 to 2028/29](https://www.england.nhs.uk/long-read/medium-term-planning-framework-delivering-change-together-2026-27-to-2028-29/), section 3.2, row "4-hour A&E performance", 2026/27 target (published 27 October 2025) |
+| 85% | "National target of 85% as the average for the year" | 2028/29, yearly average | England | same document and row, 2028/29 target |
+
+**Used in this project:** the England overview chart shows the 95% standard and the 78%
+interim target for March 2026, the only interim target whose date falls inside the data
+(November 2024 to October 2026). The 82% target applies to each trust by March 2027, after
+the data ends. The values live in the dbt seed `nhs_targets` so that every report reads
+them from one place.
 
 ## Caveat
 

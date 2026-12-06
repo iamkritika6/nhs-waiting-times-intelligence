@@ -1,0 +1,19 @@
+version: 2
+
+seeds:
+  - name: nhs_targets
+    description: >
+      Four-hour standard and interim targets, quoted from official NHS England documents
+      (see docs/definitions.md). One place for every report to read target values from.
+    columns:
+      - name: target_code
+        data_tests: [unique, not_null]
+      - name: pct_within_4h
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 100
+      - name: source_url
+        data_tests: [not_null]

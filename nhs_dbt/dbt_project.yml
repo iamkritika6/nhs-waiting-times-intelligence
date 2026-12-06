@@ -5,7 +5,16 @@ profile: nhs_waiting_times
 model-paths: ["models"]
 macro-paths: ["macros"]
 test-paths: ["tests"]
+seed-paths: ["seeds"]
 clean-targets: ["target"]
+
+seeds:
+  nhs_waiting_times:
+    +schema: marts            # reference data next to the marts that use it
+    nhs_targets:
+      +column_types:
+        pct_within_4h: numeric(5,2)
+        applies_to_month: date
 
 models:
   nhs_waiting_times:
