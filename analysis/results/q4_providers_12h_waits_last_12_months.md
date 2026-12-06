@@ -1,0 +1,15 @@
+Query: `analysis/q4_providers_12h_waits_last_12_months.sql`  
+Run: 2026-12-06 14:04 UTC
+
+| provider_code | provider_name | region | admissions_via_ae | waits_12h_plus | waits_12h_plus_per_100_admissions |
+|---|---|---|---:|---:|---:|
+| RJ6 | CROYDON HEALTH SERVICES NHS TRUST | London | 13,218 | 8,085 | 61.2 |
+| RWW | NORTH CHESHIRE AND MERSEY NHS FOUNDATION TRUST | North West | 21,837 | 10,516 | 48.2 |
+| RPA | MEDWAY NHS FOUNDATION TRUST | South East | 20,963 | 8,682 | 41.4 |
+| RMP | TAMESIDE AND GLOSSOP INTEGRATED CARE NHS FOUNDATION TRUST | North West | 19,337 | 7,332 | 37.9 |
+| RVR | EPSOM AND ST HELIER UNIVERSITY HOSPITALS NHS TRUST | London | 24,661 | 9,130 | 37.0 |
+| RJR | COUNTESS OF CHESTER HOSPITAL NHS FOUNDATION TRUST | North West | 22,846 | 8,379 | 36.7 |
+| RHU | PORTSMOUTH HOSPITALS UNIVERSITY NHS TRUST | South East | 38,143 | 13,583 | 35.6 |
+| RNS | NORTHAMPTON GENERAL HOSPITAL NHS TRUST | Midlands | 28,711 | 10,074 | 35.1 |
+| RXW | THE SHREWSBURY AND TELFORD HOSPITAL NHS TRUST | Midlands | 45,016 | 15,523 | 34.5 |
+| RNQ | KETTERING GENERAL HOSPITAL NHS FOUNDATION TRUST | Midlands | 22,854 | 7,702 | 33.7 |

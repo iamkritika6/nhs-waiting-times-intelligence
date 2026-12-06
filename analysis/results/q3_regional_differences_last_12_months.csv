@@ -1,0 +1,9 @@
+region,attendances,pct_within_4h_all_types,pct_within_4h_type1,waits_12h_plus_from_dta,waits_12h_plus_per_1000_admissions_via_ae
+South West,2540900,71.8,56.6,47817,105.4
+North West,4003246,72.8,58.5,125528,176.8
+Midlands,5266564,73.3,59.1,155668,174.3
+East of England,2890018,74.6,62.2,55683,103.0
+North East and Yorkshire,4484347,75.8,62.1,47200,57.0
+South East,4351168,76.6,63.5,83664,113.1
+London,5027590,77.5,63.3,106916,172.4
+ENGLAND,28563833,74.9,61.0,622476,130.1

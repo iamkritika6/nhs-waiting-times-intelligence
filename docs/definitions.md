@@ -1,6 +1,6 @@
 # A&E data definitions used in this project
 
-Source: NHS England and NHS Improvement, *A&E Attendances and Emergency Admissions
+Main source: NHS England and NHS Improvement, *A&E Attendances and Emergency Admissions
 Monthly Return Definitions*, v5.0 (August 2020), linked from the
 [A&E Waiting Times and Activity page](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/).
 [Direct PDF link](https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2025/11/AE-Attendances-Emergency-Definitions-v5.0-final-August-2020.pdf).
@@ -21,14 +21,33 @@ Contains public sector information licensed under the Open Government Licence v3
 | Other emergency admissions | Emergency admissions not via the provider's own A&E, e.g. direct GP admissions (methods 22–25, 28, 2A–2D). | 12 |
 | Who reports | Emergency care providers averaging more than 200 attendances a month; providers admitting at least 40 emergency patients a month. | 3 |
 
-## Not stated in this document (still to verify from an official source)
+## Headline measures and the 4-hour standard (verified)
 
-- The headline 4-hour performance percentage: exactly which columns form the numerator and
-  denominator in NHS England's published figure.
-- The current 4-hour operational standard or interim target percentage.
+Source: NHS England, *A&E Attendances and Emergency Admissions October 2026 Statistical
+Commentary*, published 12 November 2026
+([PDF](https://www.england.nhs.uk/statistics/wp-content/uploads/sites/2/2026/11/Statistical-commentary-October-2026-DW43tf.pdf)).
 
-Until these are verified, this project only stores counts and names its derived totals
-explicitly (with or without booked appointments).
+| Topic | What the commentary says (paraphrased) | PDF page |
+|---|---|---|
+| 4-hour operational standard | 95% of patients admitted, transferred or discharged within 4 hours of arrival. | 3, 6 |
+| "Total attendances" | Includes booked appointments (October 2026 total 2,500,999 = all six attendance columns). | 1 |
+| Headline % within 4 hours, all types | Attendances within 4 hours ÷ total attendances, all types including booked appointments. | 2 |
+| Type 1 % within 4 hours | Uses Type 1 attendances including booked Type 1 appointments. | 2 |
+| Trust-level standard | Counts trusts with Type 1 departments meeting 95% on all types (0 of 120 in October 2026). | 2 |
+| Interim targets | Not stated in this commentary. | n/a |
+
+**How this project calculates them** (all from summed counts, never averaged):
+
+- % within 4 hours, all types = (`sum(attendances_all)` − `sum(over4h_all)`) ÷ `sum(attendances_all)`
+- % within 4 hours, Type 1 = (`sum(att_type1 + att_booked_type1)` − `sum(over4h_type1 + over4h_booked_type1)`)
+  ÷ `sum(att_type1 + att_booked_type1)`
+
+**Check against the commentary:** `analysis/quality/verify_against_commentary.sql` recomputes
+11 October 2026 headline figures from `marts.fact_ae_monthly` (total attendances, booked
+appointments, within-4-hour counts and percentages for all types, Type 1 and Type 3, DTA delays
+and emergency admissions). All 11 match the commentary exactly. Our April–August 2026 totals
+and percentages also match the commentary's *revised* figures, confirming the pipeline holds
+the revised files.
 
 ## Caveat
 
