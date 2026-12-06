@@ -1,0 +1,23 @@
+# Secrets: only .env.example is committed
+.env
+
+# Raw data files are downloaded, never committed (keep the empty folder)
+data/raw/*
+!data/raw/.gitkeep
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# dbt build output and local connection profile
+nhs_dbt/target/
+nhs_dbt/logs/
+nhs_dbt/dbt_packages/
+nhs_dbt/profiles.yml
+logs/
+
+# Editor / OS
+.vscode/
+Thumbs.db

@@ -1,0 +1,16 @@
+# Direct dependencies, pinned to exact versions (checked on PyPI 6 Dec 2026).
+# Python 3.12.
+
+# Ingestion
+requests==2.34.2
+python-dotenv==1.2.4
+# Postgres driver. dbt-postgres already depends on psycopg2, so ingestion
+# uses the same driver instead of adding a second one.
+psycopg2-binary==2.9.13
+
+# Transformation
+dbt-core==1.12.8
+dbt-postgres==1.11.0
+
+# Testing
+pytest==9.2.0
