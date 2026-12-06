@@ -11,6 +11,7 @@ from app.data import (
     same_month_last_year,
     target_pct,
 )
+from app.text import APP_SUBTITLE, APP_TITLE
 
 m = load_marts()
 fact, dates = m.fact, m.dates
@@ -20,7 +21,8 @@ latest = latest_month(dates)
 year_ago = same_month_last_year(latest)
 latest_lbl, year_ago_lbl = month_label(dates, latest), month_label(dates, year_ago)
 
-st.title("NHS A&E waiting times in England")
+st.title(APP_TITLE)
+st.markdown(f"**{APP_SUBTITLE}**")
 st.markdown(
     f"How long people waited in A&E in England, {dates['month_label'].iloc[0]} to {latest_lbl}, "
     f"against the {standard:.0f}% four-hour standard. Every figure is calculated from NHS England's "

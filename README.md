@@ -11,6 +11,9 @@ transformation, then answers real questions about four-hour performance with SQL
 
 > This project analyses published NHS performance statistics only. It does not give
 > medical advice and should not be used to make decisions about anyone's care.
+>
+> An independent personal project. Not affiliated with, endorsed by, or connected to
+> NHS England or the Department of Health and Social Care.
 
 ## The problem
 

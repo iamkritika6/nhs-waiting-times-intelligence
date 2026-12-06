@@ -1,4 +1,4 @@
-"""NHS A&E waiting times in England: Streamlit app.
+"""A&E Waiting Times in England: Streamlit app.
 
 Run from the project folder:
 
@@ -19,19 +19,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))  # so the pages can import app.metrics, app.data, app.charts
 
 from app.data import load_marts  # noqa: E402
+from app.text import APP_TITLE, ATTRIBUTION, DISCLAIMER, NOT_AFFILIATED  # noqa: E402
 
-DISCLAIMER = (
-    "These are published NHS performance statistics, not medical advice. Do not use them to "
-    "decide where to get care. If you need help, contact NHS 111; in an emergency call 999."
-)
-ATTRIBUTION = (
-    "Source: NHS England, A&E Attendances and Emergency Admissions. Contains public sector "
-    "information licensed under the Open Government Licence v3.0."
-)
-
-st.set_page_config(
-    page_title="NHS A&E waiting times in England", page_icon=":material/monitoring:", layout="wide"
-)
+st.set_page_config(page_title=APP_TITLE, page_icon=":material/monitoring:", layout="wide")
 
 VIEWS = Path(__file__).resolve().parent / "views"
 pages = [
@@ -50,8 +40,9 @@ with st.sidebar:
         f"Snapshot exported {marts.info['exported_at_utc'][:10]}"
     )
     st.info(DISCLAIMER, icon=":material/health_and_safety:")
+    st.caption(NOT_AFFILIATED)
 
 page.run()
 
 st.divider()
-st.caption(f"{DISCLAIMER}  \n{ATTRIBUTION}")
+st.caption(f"{DISCLAIMER}  \n{ATTRIBUTION}  \n{NOT_AFFILIATED}")

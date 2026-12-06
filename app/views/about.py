@@ -1,11 +1,13 @@
 import streamlit as st
 
 from app.data import load_marts
+from app.text import NOT_AFFILIATED
 
 m = load_marts()
 info = m.info
 
 st.title("About the data")
+st.info(NOT_AFFILIATED, icon=":material/info:")
 
 st.subheader("Source and licence")
 st.markdown(
