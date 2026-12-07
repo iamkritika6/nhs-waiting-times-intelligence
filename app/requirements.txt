@@ -1,0 +1,8 @@
+# Packages the Streamlit app needs, and nothing else. Streamlit Community Cloud
+# reads this file first (it sits next to app/streamlit_app.py), so a deploy does
+# not install the pipeline's tools (dbt, psycopg2, pytest, ruff).
+# Versions must match the root requirements.txt: tests/test_app_requirements.py checks this.
+streamlit==1.68.0
+pandas==3.1.2
+pyarrow==26.0.1
+altair==6.3.0
