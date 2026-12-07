@@ -31,7 +31,7 @@ This project does that in a reproducible, tested way.
 | Files used | 24 monthly provider-level CSVs, **November 2024 to October 2026** (listed with URLs in [`sources/manifest.csv`](sources/manifest.csv)); 15 of them are revised versions |
 | Frequency | Monthly, usually on the second Thursday, covering the previous month |
 | Definitions | [docs/definitions.md](docs/definitions.md) (from NHS England's definitions document and the October 2026 statistical commentary) |
-| Licence | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) |
+| Data licence | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) (the code is MIT, see [Licence](#licence)) |
 
 Contains public sector information licensed under the Open Government Licence v3.0.
 Raw data files are not stored in this repository; the pipeline downloads them.
@@ -315,3 +315,12 @@ powerbi/          Power BI report (.pbix), measures, guides, screenshots
 
 Python 3.12 · PostgreSQL 16 (Docker) · dbt Core 1.12 with dbt-postgres · pytest · ruff ·
 GitHub Actions. All free and open source.
+
+## Licence
+
+- **Code** (Python, SQL, dbt models, tests, the Streamlit app and the Power BI report): MIT,
+  see [LICENSE](LICENSE).
+- **NHS data** is not covered by the MIT licence. The source files and the figures derived from
+  them (`data/marts/`, `analysis/results/`, the dashboard and app) are NHS England data used under
+  the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+  Contains public sector information licensed under the Open Government Licence v3.0.
