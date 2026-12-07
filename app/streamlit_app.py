@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))  # so the pages can import app.metrics, app.data, app.charts
 
 from app.data import load_marts  # noqa: E402
-from app.text import APP_TITLE, ATTRIBUTION, DISCLAIMER, NOT_AFFILIATED  # noqa: E402
+from app.text import APP_TITLE, ATTRIBUTION, DISCLAIMER, NOT_AFFILIATED, URGENT_HELP  # noqa: E402
 
 st.set_page_config(page_title=APP_TITLE, page_icon=":material/monitoring:", layout="wide")
 
@@ -35,6 +35,7 @@ page = st.navigation(pages)
 
 marts = load_marts()
 with st.sidebar:
+    st.warning(URGENT_HELP, icon=":material/emergency:")
     st.caption(
         f"Data: {marts.dates['month_label'].iloc[0]} to {marts.dates['month_label'].iloc[-1]}  \n"
         f"Snapshot exported {marts.info['exported_at_utc'][:10]}"
@@ -45,4 +46,5 @@ with st.sidebar:
 page.run()
 
 st.divider()
+st.warning(URGENT_HELP, icon=":material/emergency:")
 st.caption(f"{DISCLAIMER}  \n{ATTRIBUTION}  \n{NOT_AFFILIATED}")

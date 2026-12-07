@@ -1,7 +1,8 @@
 """Run the real Streamlit app headless with Streamlit's AppTest (no browser, no database).
 
 - Smoke test: every page runs without an exception.
-- Every page shows the disclaimer, the OGL attribution and the non-affiliation statement.
+- Every page shows the urgent-help signpost, the disclaimer, the OGL attribution and the
+  non-affiliation statement.
 - Figures on screen match analysis/results/.
 - A few widget paths that could break: single month, a provider without Type 1, show all.
 """
@@ -12,7 +13,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from app.text import APP_TITLE, ATTRIBUTION, DISCLAIMER, NOT_AFFILIATED
+from app.text import APP_TITLE, ATTRIBUTION, DISCLAIMER, NOT_AFFILIATED, URGENT_HELP
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY = str(ROOT / "app" / "streamlit_app.py")
@@ -58,6 +59,19 @@ def test_page_shows_disclaimer_attribution_and_non_affiliation(page):
     footer = all_text(at.main.caption)
     for text in (DISCLAIMER, ATTRIBUTION, NOT_AFFILIATED):
         assert text in footer
+
+
+def test_page_shows_urgent_help_signpost_in_sidebar_and_footer(page):
+    """Shown as a warning box (not small print): first thing in the sidebar, and in the footer."""
+    _, at = page
+    assert at.sidebar.warning[0].value == URGENT_HELP
+    assert at.main.warning[-1].value == URGENT_HELP
+
+
+def test_urgent_help_wording():
+    assert "NHS 111 online or call 111" in URGENT_HELP
+    assert "call 999" in URGENT_HELP
+    assert "does not show current waiting times" in URGENT_HELP
 
 
 def test_about_page_states_non_affiliation_prominently():
