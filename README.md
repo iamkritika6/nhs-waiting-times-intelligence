@@ -4,10 +4,13 @@
 
 An end-to-end data pipeline that turns NHS England's monthly A&E statistics into a
 tested star schema in PostgreSQL, using Python for ingestion and dbt for
-transformation, then answers real questions about four-hour performance with SQL.
+transformation, then answers real questions about four-hour performance with SQL,
+a Power BI dashboard and a Streamlit app.
 
 **Phase 1 of 5**: data pipeline and dbt (complete).  
-**Phase 2 of 5**: Power BI dashboard (complete, see [Dashboard](#dashboard-power-bi)).
+**Phase 2 of 5**: Power BI dashboard (complete, see [Dashboard](#dashboard-power-bi)).  
+**Phase 3 of 5**: Streamlit app (built and tested, see [Streamlit app](#streamlit-app);
+not yet deployed online).
 
 > This project analyses published NHS performance statistics only. It does not give
 > medical advice and should not be used to make decisions about anyone's care.
@@ -28,7 +31,7 @@ This project does that in a reproducible, tested way.
 | | |
 |---|---|
 | Dataset | [A&E Attendances and Emergency Admissions](https://www.england.nhs.uk/statistics/statistical-work-areas/ae-waiting-times-and-activity/), NHS England |
-| Files used | 24 monthly provider-level CSVs, **November 2024 to October 2026** (listed with URLs in [`sources/manifest.csv`](sources/manifest.csv)); 15 of them are revised versions |
+| Files used | 24 monthly provider-level CSVs, **November 2024 to October 2026** (listed with URLs in [`sources/manifest.csv`](sources/manifest.csv)); 18 of them are revised versions |
 | Frequency | Monthly, usually on the second Thursday, covering the previous month |
 | Definitions | [docs/definitions.md](docs/definitions.md) (from NHS England's definitions document and the October 2026 statistical commentary) |
 | Data licence | [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) (the code is MIT, see [Licence](#licence)) |
@@ -45,6 +48,9 @@ flowchart LR
     C --> D["dbt staging<br/>typed, trimmed,<br/>TOTAL row split off"]
     D --> E["dbt marts<br/>star schema"]
     E --> F["SQL analysis<br/>analysis/*.sql"]
+    E --> P["Power BI<br/>dashboard"]
+    E -->|"scripts/export_marts.py"| H["Parquet snapshot<br/>data/marts/"]
+    H --> S["Streamlit app<br/>app/"]
     D -. "published TOTAL rows" .-> G{"Reconciliation<br/>tests"}
     E --> G
 ```
@@ -231,11 +237,58 @@ Every figure checked in the dashboard matches the saved SQL results in `analysis
 chart shows the 95% standard and the 78% interim target for March 2026, both read from the
 `nhs_targets` table, which quotes NHS England planning documents (`docs/definitions.md`).
 
+## Streamlit app
+
+A five-page app on the same marts: Overview, England trend, Regional comparison, Provider
+explorer and About the data. It reads a Parquet snapshot of the marts (`data/marts/`), so it
+needs no database. Every percentage is calculated from summed counts and rounded the same
+way as PostgreSQL, and tests check that the app's figures match every file in
+`analysis/results/` (rows, order and values).
+
+Every page shows an urgent-help signpost (NHS 111 / 999), a not-medical-advice note, the OGL
+attribution and a statement that this is an independent project, not affiliated with NHS
+England or DHSC. Provider rankings carry a note that they show past performance only and do
+not measure quality of care.
+
+| | |
+|---|---|
+| ![Overview](docs/screenshots/app/1_overview.png) | ![England trend](docs/screenshots/app/2_england_trend.png) |
+| ![Regional comparison](docs/screenshots/app/3_regional.png) | ![Provider explorer](docs/screenshots/app/4_provider.png) |
+| ![About the data](docs/screenshots/app/5_about.png) | |
+
+### Running the app locally
+
+No Docker or database needed: the app reads the committed Parquet files. After the
+`git clone`, virtual environment and `pip install -r requirements.txt` steps in
+[How to run](#how-to-run), from the project folder:
+
+```bash
+streamlit run app/streamlit_app.py      # then open http://localhost:8501
+```
+
+On Windows without activating the virtual environment:
+`.venv\Scripts\streamlit.exe run app/streamlit_app.py`. Stop it with Ctrl+C.
+
+### Refreshing the app's data after a new month
+
+After loading a new month and rebuilding the marts (`python -m ingestion.run`, then
+`python scripts/run_dbt.py build`), export a new snapshot and commit `data/marts/`:
+
+```bash
+python scripts/export_marts.py          # needs the database running
+python scripts/run_analysis.py          # refresh analysis/results/ to match
+pytest                                  # app figures must still match the results
+```
+
+`tests/test_export.py` fails locally if the row counts in the committed snapshot differ from
+the database, so a forgotten export after a new month is caught before it is pushed.
+
 ## Data quality
 
 `python scripts/run_dbt.py build` → **PASS=97, WARN=2, ERROR=0**, where PASS counts all 99
 dbt nodes: 6 models, 1 seed, **89 data tests** and **3 unit tests** (the 2 warnings are data
-tests). `pytest` → **41 passed**.
+tests). `pytest` → **102 passed** on a machine with the database; in CI **100 pass and 2 skip**
+(the two export tests that need the loaded marts).
 Details: [docs/data_quality.md](docs/data_quality.md).
 
 | Check | Result |
@@ -284,8 +337,11 @@ revised figures in NHS England's commentary.
   guidance would take precedence. Interim targets are taken from NHS England planning
   documents (`docs/definitions.md`); only the 78% target for March 2026 falls inside the data.
 - **CI scope.** The GitHub Actions workflow runs ruff and pytest (including database
-  tests against a PostgreSQL service). It does not run dbt, which would need the NHS
-  files downloaded on every push.
+  tests against a PostgreSQL service, and the Streamlit app tests on the committed
+  Parquet snapshot). It does not run dbt, which would need the NHS files downloaded on
+  every push.
+- **App data is a snapshot.** The Streamlit app reads `data/marts/`, exported from the
+  database; it shows new months only after the export is re-run and committed.
 
 ## Project structure
 
@@ -294,9 +350,12 @@ ingestion/        download, parse and load (Python)
 sql/              raw schema DDL
 nhs_dbt/          dbt project: staging, marts, macros, tests
 analysis/         analysis queries, profiling and quality queries, saved results
-scripts/          run_dbt.py, run_analysis.py
+scripts/          run_dbt.py, run_analysis.py, export_marts.py
+app/              Streamlit app: metrics, charts, five pages (views/), logo (assets/)
+data/marts/       Parquet snapshot of the marts that the app reads (NHS data, OGL v3.0)
+.streamlit/       app theme
 tests/            pytest suite
-docs/             definitions and data quality write-ups
+docs/             definitions, data quality write-ups, app screenshots
 sources/          manifest of source files (URLs)
 powerbi/          Power BI report (.pbix), measures, guides, screenshots
 ```
@@ -307,14 +366,15 @@ powerbi/          Power BI report (.pbix), measures, guides, screenshots
 |---|---|
 | 1 | Data pipeline and dbt star schema with tests (complete) |
 | 2 | Power BI dashboard (complete) |
-| 3 | Streamlit app on the marts (live demo on Streamlit Community Cloud) |
+| 3 | Streamlit app on the marts (complete; deployment to Streamlit Community Cloud not done yet) |
 | 4 | FastAPI service (optional) |
 | 5 | "Ask the data" LLM and AWS deployment (optional) |
 
 ## Tech stack
 
-Python 3.12 · PostgreSQL 16 (Docker) · dbt Core 1.12 with dbt-postgres · pytest · ruff ·
-GitHub Actions. All free and open source.
+Python 3.12 · PostgreSQL 16 (Docker) · dbt Core 1.12 with dbt-postgres · pandas · Parquet
+(pyarrow) · Streamlit 1.68 · Altair · pytest · ruff · GitHub Actions · Power BI Desktop.
+All free to use.
 
 ## Licence
 
