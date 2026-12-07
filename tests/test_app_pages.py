@@ -7,13 +7,14 @@
 - A few widget paths that could break: single month, a provider without Type 1, show all.
 """
 
+import re
 from pathlib import Path
 
 import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from app.text import APP_TITLE, ATTRIBUTION, DISCLAIMER, NOT_AFFILIATED, URGENT_HELP
+from app.text import APP_TITLE, ATTRIBUTION, DISCLAIMER, NOT_AFFILIATED, RANKING_CAVEAT, URGENT_HELP
 
 ROOT = Path(__file__).resolve().parent.parent
 ENTRY = str(ROOT / "app" / "streamlit_app.py")
@@ -74,6 +75,21 @@ def test_urgent_help_wording():
     assert "does not show current waiting times" in URGENT_HELP
 
 
+def test_each_provider_ranking_has_the_caveat_underneath():
+    at = run_page("views/provider.py")
+    captions = [c.value for c in at.main.caption]
+    assert captions.count(RANKING_CAVEAT) == 2  # one under each ranking table
+
+
+def test_app_wording_is_factual():
+    """No judgemental or advice-like words in any text the app shows."""
+    banned = re.compile(r"\b(worst|best|avoid|bad|poor|failing)\b", re.IGNORECASE)
+    for path in (ROOT / "app").rglob("*.py"):
+        strings = re.findall(r'"([^"\n]*)"', path.read_text(encoding="utf-8"))
+        hits = [text for text in strings if banned.search(text)]
+        assert not hits, f"{path.name}: {hits}"
+
+
 def test_about_page_states_non_affiliation_prominently():
     at = run_page("views/about.py")
     assert NOT_AFFILIATED in [i.value for i in at.main.info]
@@ -98,7 +114,7 @@ def test_overview_headline_figures_match_q2():
 def test_overview_latest_12_months_matches_q3_england_row():
     england = pd.read_csv(RESULTS / "q3_regional_differences_last_12_months.csv").iloc[-1]
     at = run_page("views/overview.py")
-    assert _metric(at, "Within 4 hours, latest 12 months") == f"{england['pct_within_4h_all_types']:.1f}%"
+    assert _metric(at, "4-hour, latest 12 months") == f"{england['pct_within_4h_all_types']:.1f}%"
 
 
 def test_regional_tables_match_q3_and_q5():

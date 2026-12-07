@@ -2,6 +2,7 @@
 
 APP_TITLE = "A&E Waiting Times in England"
 APP_SUBTITLE = "Analysis of NHS England published data"
+APP_TAGLINE = "Two years of NHS England data, cleaned, tested and reconciled to the national totals."
 
 NOT_AFFILIATED = (
     "An independent personal project. Not affiliated with, endorsed by, or connected to "
@@ -14,6 +15,10 @@ URGENT_HELP = (
 DISCLAIMER = (
     "These are published NHS performance statistics, not medical advice. Do not use them to "
     "decide where to get care."
+)
+RANKING_CAVEAT = (
+    "Past performance only, not a guide to where to seek care. Trusts differ in size and in how "
+    "sick their patients are, so these rankings do not measure quality of care."
 )
 ATTRIBUTION = (
     "Source: NHS England, A&E Attendances and Emergency Admissions. Contains public sector "

@@ -3,6 +3,7 @@ import streamlit as st
 
 from app import charts, metrics
 from app.data import latest_12_months, load_marts, target_pct
+from app.text import RANKING_CAVEAT
 
 m = load_marts()
 standard = target_pct(m.targets, "standard_95")
@@ -59,6 +60,7 @@ if info["name_changed"]:
 # ---- latest 12 months: provider vs England ----
 summary = metrics.provider_period_summary(m.fact, code, last12)
 england = metrics.regional_summary(m.fact, m.regions, last12).iloc[-1]
+st.divider()
 st.subheader(f"Latest 12 months ({period})")
 if summary["months_reported"] == 0:
     st.info(
@@ -91,7 +93,7 @@ else:
     )
     rate = summary["waits_12h_plus_per_100_admissions_via_ae"]
     c4.metric(
-        "12+ hour waits per 100 admissions via A&E",
+        "12+ hour wait rate",
         f"{rate:.1f}" if rate is not None else "n/a",
         delta=(
             f"{rate - england['waits_12h_plus_per_100_admissions_via_ae']:+.1f} vs England"
@@ -105,6 +107,7 @@ else:
     st.caption("Differences from England are in percentage points, from the rounded figures shown.")
 
 # ---- monthly chart ----
+st.divider()
 st.subheader("Four-hour performance by month")
 monthly = metrics.provider_monthly(m.fact, code)
 eng_monthly = metrics.england_monthly(m.fact)
@@ -162,47 +165,49 @@ with st.expander("Monthly figures for this provider"):
 # ---- rankings ----
 st.divider()
 n_months = m.dates["month_start_date"].nunique()
-st.subheader(f"Providers with Type 1 A&E that most often missed {standard:.0f}%")
+st.subheader(f"Providers with Type 1 A&E furthest from the {standard:.0f}% standard")
 st.caption(
     f"Only providers that reported Type 1 attendances in all {n_months} months, judged on all their "
-    f"A&E types each month. Sorted by months missed, then by the {n_months}-month percentage."
+    f"A&E types each month. Sorted by the number of months below {standard:.0f}%, then by the "
+    f"{n_months}-month percentage."
 )
-show_all = st.toggle("Show every provider, not just the top 10")
+show_all = st.toggle("Show all providers, not just the first 10")
 q1 = metrics.type1_providers_missing_standard(m.fact, m.providers, m.regions, top=None if show_all else 10)
 st.dataframe(
     q1,
     hide_index=True,
     column_config={
-        "provider_code": "Code",
-        "provider_name": "Provider",
-        "region": "Region",
-        "months_with_type1": "Months with Type 1",
-        "months_meeting_95": f"Months meeting {standard:.0f}%",
-        "months_missed": "Months missed",
-        "pct_within_4h_all_months": st.column_config.NumberColumn(
-            f"% within 4h, {n_months} months", format="%.1f"
-        ),
+        "provider_code": st.column_config.TextColumn("Code", width="small"),
+        "provider_name": st.column_config.TextColumn("Provider", width="medium"),
+        "region": st.column_config.TextColumn("Region", width="small"),
+        "months_with_type1": st.column_config.NumberColumn("Months", help="Months with Type 1 attendances"),
+        "months_meeting_95": f"Months ≥ {standard:.0f}%",
+        "months_missed": f"Months < {standard:.0f}%",
+        "pct_within_4h_all_months": st.column_config.NumberColumn(f"% 4h, {n_months} months", format="%.1f"),
     },
 )
+st.caption(RANKING_CAVEAT)
 
+st.divider()
 st.subheader(f"Highest rates of 12+ hour waits, latest 12 months ({period})")
 st.caption(
     "12+ hour waits from decision to admit per 100 emergency admissions via A&E. Providers with fewer "
     f"than {metrics.MIN_ADMISSIONS_FOR_12H_RANKING:,} admissions via A&E in the period are left out, so "
-    "very small numbers cannot top the list."
+    "very small numbers cannot lead the list."
 )
 q4 = metrics.providers_12h_waits(m.fact, m.providers, m.regions, last12)
 st.dataframe(
     q4,
     hide_index=True,
     column_config={
-        "provider_code": "Code",
-        "provider_name": "Provider",
-        "region": "Region",
+        "provider_code": st.column_config.TextColumn("Code", width="small"),
+        "provider_name": st.column_config.TextColumn("Provider", width="medium"),
+        "region": st.column_config.TextColumn("Region", width="small"),
         "admissions_via_ae": st.column_config.NumberColumn("Admissions via A&E", format="localized"),
         "waits_12h_plus": st.column_config.NumberColumn("12+ hour waits", format="localized"),
         "waits_12h_plus_per_100_admissions": st.column_config.NumberColumn(
-            "Per 100 admissions", format="%.1f"
+            "Per 100 admissions", format="%.1f", help="12+ hour waits per 100 emergency admissions via A&E."
         ),
     },
 )
+st.caption(RANKING_CAVEAT)

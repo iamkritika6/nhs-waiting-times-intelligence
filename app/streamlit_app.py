@@ -22,6 +22,7 @@ from app.data import load_marts  # noqa: E402
 from app.text import APP_TITLE, ATTRIBUTION, DISCLAIMER, NOT_AFFILIATED, URGENT_HELP  # noqa: E402
 
 st.set_page_config(page_title=APP_TITLE, page_icon=":material/monitoring:", layout="wide")
+st.logo(str(Path(__file__).resolve().parent / "assets" / "logo.svg"), size="large")
 
 VIEWS = Path(__file__).resolve().parent / "views"
 pages = [

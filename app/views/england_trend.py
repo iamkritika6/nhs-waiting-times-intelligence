@@ -56,18 +56,20 @@ st.caption(
     "'all types' also includes single-specialty units and urgent treatment centres."
 )
 
+st.divider()
 c1, c2 = st.columns(2)
 with c1:
     st.subheader("Attendances")
     st.altair_chart(charts.monthly_bars(trend, "attendances", "Attendances"), width="stretch")
 with c2:
-    st.subheader("Waits of 12+ hours from decision to admit")
+    st.subheader("12+ hour waits to be admitted")
     st.altair_chart(charts.monthly_bars(trend, "waits_12h_plus_from_dta", "12+ hour waits"), width="stretch")
 st.caption(
     "A 12+ hour wait here is counted from the decision to admit a patient to their admission, "
     "not from arrival at A&E."
 )
 
+st.divider()
 st.subheader("Data table")
 table = trend.assign(month=trend["month_start_date"].dt.strftime("%b %Y")).drop(columns="month_start_date")
 table = table[

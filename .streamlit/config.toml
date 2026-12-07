@@ -1,0 +1,22 @@
+# Streamlit settings for the app (read from the project root, locally and on Streamlit Community Cloud).
+# Colours are this project's own: a deep teal accent on a plain light background.
+# No NHS identity colours are used.
+
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4F6F7"
+textColor = "#1F2937"
+linkColor = "#0F766E"
+borderColor = "#D9DEE3"
+font = "sans-serif"
+baseFontSize = 16
+baseRadius = "0.5rem"
+# Page titles (h1) larger than section headings, so the title leads each page.
+headingFontSizes = ["3.25rem", "2rem", "1.5rem"]
+# Same three chart colours as app/charts.py: all types, Type 1, England/reference.
+chartCategoricalColors = ["#257de0", "#f47230", "#6b6b6b"]
+
+[browser]
+gatherUsageStats = false

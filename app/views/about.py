@@ -25,6 +25,7 @@ st.markdown(
     f"- **Snapshot exported:** {info['exported_at_utc'][:10]}"
 )
 
+st.divider()
 st.subheader("How the figures are calculated")
 st.markdown(
     """
@@ -42,6 +43,7 @@ st.markdown(
 """
 )
 
+st.divider()
 st.subheader("Targets shown")
 targets = m.targets.sort_values("pct_within_4h", ascending=False)
 st.dataframe(
@@ -60,6 +62,7 @@ st.caption(
     "the only month it applied to. The 82% and 85% targets fall after the data ends, so they are not drawn."
 )
 
+st.divider()
 st.subheader("Limitations")
 st.markdown(
     """
@@ -78,6 +81,7 @@ st.markdown(
 """
 )
 
+st.divider()
 st.subheader("How this app was built")
 st.markdown(
     "Python loads each monthly file into PostgreSQL (checked with SHA-256 so revised files replace old "

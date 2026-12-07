@@ -11,7 +11,7 @@ from app.data import (
     same_month_last_year,
     target_pct,
 )
-from app.text import APP_SUBTITLE, APP_TITLE
+from app.text import APP_SUBTITLE, APP_TAGLINE, APP_TITLE
 
 m = load_marts()
 fact, dates = m.fact, m.dates
@@ -23,6 +23,7 @@ latest_lbl, year_ago_lbl = month_label(dates, latest), month_label(dates, year_a
 
 st.title(APP_TITLE)
 st.markdown(f"**{APP_SUBTITLE}**")
+st.markdown(APP_TAGLINE)
 st.markdown(
     f"How long people waited in A&E in England, {dates['month_label'].iloc[0]} to {latest_lbl}, "
     f"against the {standard:.0f}% four-hour standard. Every figure is calculated from NHS England's "
@@ -46,14 +47,17 @@ pp_type1 = metrics.change_pp(
     s_before["att_type1_all"], s_before["over4h_type1_all"], s_now["att_type1_all"], s_now["over4h_type1_all"]
 )
 
-st.subheader(latest_lbl)
-c1, c2, c3, c4 = st.columns(4)
+# One container groups all the headline figures (the only boxed section on the page).
+headline = st.container(border=True)
+headline.subheader(latest_lbl)
+c1, c2, c3, c4 = headline.columns(4)
 c1.metric(
     "4-hour, all A&E types",
     f"{now['pct_within_4h_all_types']:.1f}%",
     delta=f"{pp_all:+.1f} pp vs {year_ago_lbl}",
     help="Attendances within 4 hours of arrival ÷ all attendances, including booked appointments.",
     border=True,
+    height="stretch",
 )
 c2.metric(
     "4-hour, Type 1 (major A&E)",
@@ -64,6 +68,7 @@ c2.metric(
         "Includes booked Type 1 appointments."
     ),
     border=True,
+    height="stretch",
 )
 growth = metrics.pct(int(now["attendances"]) - int(before["attendances"]), int(before["attendances"]))
 c3.metric(
@@ -72,15 +77,17 @@ c3.metric(
     delta=f"{growth:+.1f}% vs {year_ago_lbl}",
     delta_color="off",
     border=True,
+    height="stretch",
 )
 waits_change = int(now["waits_12h_plus_from_dta"]) - int(before["waits_12h_plus_from_dta"])
 c4.metric(
-    "12+ hour waits after decision to admit",
+    "12+ hour waits",
     f"{int(now['waits_12h_plus_from_dta']):,}",
     delta=f"{waits_change:+,} vs {year_ago_lbl}",
     delta_color="inverse",
     help="Patients who waited more than 12 hours from the decision to admit them to actually being admitted.",
     border=True,
+    height="stretch",
 )
 
 # ---- context: the latest 12 months and the trust-level standard ----
@@ -90,26 +97,39 @@ england_12 = regional.iloc[-1]
 by_month = metrics.providers_meeting_standard_by_month(fact).set_index("month_start_date")
 meeting_now = by_month.loc[latest]
 
-c1, c2, c3 = st.columns(3)
+period_12 = dates.loc[dates["is_latest_12_months"], "rolling_year"].iloc[0]
+c1, c2, c3 = headline.columns(3)
 c1.metric(
-    f"Within 4 hours, latest 12 months ({dates.loc[dates['is_latest_12_months'], 'rolling_year'].iloc[0]})",
+    "4-hour, latest 12 months",
     f"{england_12['pct_within_4h_all_types']:.1f}%",
-    help="All A&E types, from the 12 months' summed counts.",
+    help=f"All A&E types, {period_12}, from the 12 months' summed counts.",
     border=True,
+    height="stretch",
 )
 c2.metric(
-    f"Gap to the {standard:.0f}% standard, {latest_lbl}",
+    f"Gap to the {standard:.0f}% standard",
     f"{standard - now['pct_within_4h_all_types']:.1f} pp",
+    help=f"{standard:.0f}% minus England's all-types figure for {latest_lbl}, in percentage points.",
     border=True,
+    height="stretch",
 )
 c3.metric(
-    f"Providers with Type 1 A&E meeting {standard:.0f}%, {latest_lbl}",
+    f"Type 1 providers meeting {standard:.0f}%",
     f"{int(meeting_now['providers_meeting_95'])} of {int(meeting_now['providers_with_type1'])}",
-    help="Providers that reported Type 1 attendances that month, judged on all their A&E types (NHS England's trust-level measure).",  # noqa: E501
+    help=(
+        f"Providers that reported Type 1 attendances in {latest_lbl}, judged on all their A&E types "
+        "(NHS England's trust-level measure)."
+    ),
     border=True,
+    height="stretch",
+)
+headline.caption(
+    f"Latest 12 months: {period_12}. The gap and the provider count are for {latest_lbl}. "
+    "Hover over the ? for how each figure is worked out."
 )
 
 # ---- trend ----
+st.divider()
 st.subheader("Four-hour performance by month")
 trend = metrics.england_monthly(fact)
 long = pd.DataFrame(
@@ -119,24 +139,25 @@ long = pd.DataFrame(
         "pct": trend["pct_within_4h_all_types"],
     }
 )
-st.altair_chart(charts.pct_trend(long, standard, height=280), width="stretch")
+st.altair_chart(charts.pct_trend(long, standard), width="stretch")
 st.caption(
     "Hover over a point for the exact figure. The England trend page adds Type 1 and the interim target."
 )
 
 # ---- what the data shows (all sentences built from the numbers above) ----
+st.divider()
 st.subheader("What the data shows")
 regions_only = regional.iloc[:-1]
-worst, best = regions_only.iloc[0], regions_only.iloc[-1]
+lowest, highest = regions_only.iloc[0], regions_only.iloc[-1]
 months_any_met = by_month[by_month["providers_meeting_95"] > 0]
 prev12 = previous_12_months(dates)
 points = [
-    f"England did not reach the {standard:.0f}% standard in any month: the best month was "
+    f"England did not reach the {standard:.0f}% standard in any month: its highest month was "
     f"{trend.loc[trend['pct_within_4h_all_types'].idxmax(), 'month_start_date']:%B %Y} at "
     f"{trend['pct_within_4h_all_types'].max():.1f}%.",
-    f"Over the latest 12 months, {best['region']} had the highest share seen within 4 hours "
-    f"({best['pct_within_4h_all_types']:.1f}%) and {worst['region']} the lowest "
-    f"({worst['pct_within_4h_all_types']:.1f}%).",
+    f"Over the latest 12 months, {highest['region']} had the highest share seen within 4 hours "
+    f"({highest['pct_within_4h_all_types']:.1f}%) and {lowest['region']} the lowest "
+    f"({lowest['pct_within_4h_all_types']:.1f}%).",
     f"Providers with a Type 1 department met {standard:.0f}% in only "
     f"{int(months_any_met['providers_meeting_95'].sum())} "
     f"provider-months out of {int(by_month['providers_with_type1'].sum()):,}.",
@@ -151,6 +172,7 @@ if prev12:
     )
 st.markdown("\n".join(f"- {p}" for p in points))
 
+st.divider()
 st.subheader("Explore")
 c1, c2, c3, c4 = st.columns(4)
 c1.page_link("views/england_trend.py", label="England trend", icon=":material/show_chart:")
